@@ -48,6 +48,8 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const W=480,H=270;
+const art={};
+for(const [key,src] of Object.entries({bay:'assets/yeosu/yeosu-bay.png',cafe:'assets/yeosu/yeosu-cafe.png',statue:'assets/yeosu/yi-sun-sin-statue.png',traveler:'assets/yeosu/traveler-male-sheet.png',partner:'assets/yeosu/traveler-female-sheet.png'})){const img=new Image();img.src=src;art[key]=img;}
 const keys = Object.create(null);
 let held = {up:false,down:false,left:false,right:false};
 let scene='title', stageIndex=0, player={x:238,y:194,face:'down',step:0};
@@ -57,8 +59,8 @@ const completedQuiz = new Set();
 
 const stages = [
  { name:'여수 · 첫 번째 바다', sub:'우리의 첫 여행', palette:'yeosu', objects:[
-   {id:'ys_view',x:76,y:112,label:'이순신공원 전망대',title:'바다를 처음 함께 바라본 날',lines:['푸른 바다가 한눈에 펼쳐졌던 여수.','그날의 바람과 웃음이 아직도 선명해.','이곳에서 첫 번째 추억 조각을 찾았어.']},
-   {id:'ys_cafe',x:386,y:155,label:'오션뷰 카페',title:'창가에 앉아 오래 바라본 바다',lines:['창밖으로 바다가 보이던 카페.','별것 아닌 이야기도 오래 나누고 싶었던 시간.','두 번째 추억 조각을 찾았어.']},
+   {id:'ys_view',x:432,y:168,label:'이순신공원과 동상',title:'바다를 처음 함께 바라본 날',lines:['푸른 바다가 한눈에 펼쳐졌던 여수.','그날의 바람과 웃음이 아직도 선명해.','이곳에서 첫 번째 추억 조각을 찾았어.']},
+   {id:'ys_cafe',x:78,y:174,label:'여수에서 카페',title:'창가에 앉아 오래 바라본 바다',lines:['창밖으로 바다가 보이던 카페.','별것 아닌 이야기도 오래 나누고 싶었던 시간.','두 번째 추억 조각을 찾았어.']},
    {id:'ys_odo',x:247,y:77,label:'오동도 동백숲',title:'초록빛 오동도의 여름',lines:['땀을 뻘뻘 흘리면서 걸었던 오동도.','조금 힘들어도 함께라서 즐거웠지.','세 번째 추억 조각을 찾았어.']}
  ], quiz:{id:'ys_quiz',x:244,y:202,label:'여수의 추억 퀴즈',q:'우리의 첫 여행에서 바다를 바라보며 들렀던 곳은?',opts:['이순신공원','남산타워','광안리 해변'],answer:0,success:'정답! 여수의 바다를 함께 바라보던 순간을 기억하고 있네.'}},
  { name:'삿포로 · 하얀 겨울', sub:'눈 내리던 비에이', palette:'snow', objects:[
