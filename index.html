@@ -114,24 +114,19 @@ function drawSign(x,y,label,color='#f5d99c'){
  rect(x-15,y-17,30,17,'#624d43');rect(x-13,y-15,26,13,'#f2d9a4');txt(label,x,y-6,6,'#4b3b38','center');rect(x-2,y,4,10,'#6f5140');
 }
 function drawYeosu(){
+ if(art.bay.complete&&art.bay.naturalWidth){
+   ctx.drawImage(art.bay,0,34,W,H-34);
+   if(art.cafe.complete&&art.cafe.naturalWidth){ctx.drawImage(art.cafe,0,44,160,160);rect(12,129,132,17,'#253f75');txt('여수에서',78,141,8,'#fff4dc','center');}
+   if(art.statue.complete&&art.statue.naturalWidth){ctx.drawImage(art.statue,399,46,72,132);rect(410,146,52,10,'#493c34');txt('이순신공원',436,154,5,'#ffe5b4','center');}
+   return;
+ }
  drawWater(130);rect(0,130,W,95,'#d8c59b');rect(0,145,W,80,'#b6a783');
- // distant coast and bridge
  rect(0,119,480,8,'#527f83');for(let x=0;x<480;x+=38)rect(x,116,17,3,'#d5e5dc');
- rect(0,136,480,4,'#8d8067');
- // promenade
- rect(0,180,480,8,'#d7d0b4');rect(0,189,480,3,'#857d68');
- for(let x=20;x<470;x+=56){rect(x,183,2,4,'#fff0c6');}
- // bridge supports and cable cars
+ rect(0,136,480,4,'#8d8067');rect(0,180,480,8,'#d7d0b4');rect(0,189,480,3,'#857d68');
+ for(let x=20;x<470;x+=56)rect(x,183,2,4,'#fff0c6');
  rect(23,77,5,50,'#627d80');rect(442,67,5,62,'#627d80');rect(23,78,424,2,'#405a65');
- for(let i=0;i<5;i++){let x=55+i*82;rect(x,78,1,23,'#455f69');rect(x-7,100,15,9,['#d97962','#e4b45b','#78a9b8'][i%3]);rect(x-5,102,11,5,'#f4e6c8');}
- // islets / park
- drawTree(48,146);drawTree(115,153);drawTree(310,145);drawTree(450,143);
- // observatory deck and cafe
- rect(56,97,40,15,'#e8dfc9');rect(61,89,30,9,'#c9d0c7');rect(69,81,14,8,'#f7ead0');txt('VIEW',76,107,5,'#56717a','center');
- rect(362,126,49,27,'#f0e5ce');rect(359,121,55,7,'#9e6b52');rect(369,131,12,12,'#9cc4c9');rect(391,131,13,12,'#9cc4c9');
- drawTree(215,53);drawTree(273,52);drawTree(330,61);
- // small boats
- for(let x of [145,190,420]){rect(x,122,19,4,'#f7efe0');rect(x+5,117,7,5,'#fff6dd');rect(x+8,113,1,4,'#946f4e');}
+ for(let i=0;i<5;i++){let x=55+i*82;rect(x,78,1,23);rect(x-7,100,15,9,['#d97962','#e4b45b','#78a9b8'][i%3]);rect(x-5,102,11,5,'#f4e6c8');}
+ for(let x of [48,115,310,450])drawTree(x,146);
 }
 function drawSnow(){
  rect(0,34,W,192,'#d9edf2');rect(0,96,W,129,'#eef7f5');
@@ -224,7 +219,9 @@ function drawHotspot(h,idx){
    const width=Math.min(130,Math.max(68,label.length*7+14));panel(Math.max(4,Math.min(W-width-4,h.x-width/2)),Math.max(36,h.y-39),width,17);txt(label,Math.max(4,Math.min(W-width-4,h.x-width/2))+width/2,Math.max(36,h.y-39)+12,7,'#fff0cc','center');
  }
 }
-function drawPlayer(){drawGirl(player.x,player.y,Math.floor(player.step/8)%2,player.face);}
+function drawGameSprite(img,x,y,frame){if(!img.complete||!img.naturalWidth)return false;const sw=img.naturalWidth/4,sh=img.naturalHeight;ctx.drawImage(img,frame*sw,0,sw,sh,Math.round(x-17),Math.round(y-48),34,48);return true;}
+function drawCouple(x,y,step=0){const frame=step?1+Math.floor(step/8)%3:0;const male=drawGameSprite(art.traveler,x-10,y,frame);const female=drawGameSprite(art.partner,x+13,y+2,frame);if(!male)drawBoy(x-10,y);if(!female)drawGirl(x+13,y+2,step,'down');}
+function drawPlayer(){drawCouple(player.x,player.y,player.step);}
 function drawHUD(){
  rect(0,0,W,34,'#111e34');rect(0,32,W,2,'#d9bd84');
  txt(stages[stageIndex].name,10,14,10,'#ffdfa0');txt(stages[stageIndex].sub,10,26,7,'#c5d3e4');
@@ -260,7 +257,7 @@ function drawTitle(){
  txt('OUR ADVENTURE',W/2,57,25,'#f7dca4','center');txt('THE LAST QUEST',W/2,77,10,'#b9d7df','center');
  // pixel heart and couple
  for(let [x,y] of [[209,119],[220,112],[231,119],[242,112],[253,119]]){rect(x,y,8,8,'#d97979');}
- drawGirl(220,171,1,'right');drawBoy(253,171);
+ drawCouple(238,172,8);
  panel(133,203,214,46);txt('다섯 번의 여행, 하나의 이야기',W/2,221,10,'#fff0ce','center');txt('우리의 추억을 모아 마지막 퀘스트를 완성해 줘.',W/2,237,7,'#d5e0e9','center');
  txt('PRESS ENTER TO START',W/2,261,8,'#f2d28e','center');
 }
@@ -268,7 +265,7 @@ function drawEnding(){
  drawCastle();
  // softly glowing hearts
  for(let i=0;i<15;i++){let x=(i*53+25)%480,y=48+(i*31)%157;star(x,y,['#f8dca4','#f6aab4','#e5d5ff'][i%3]);}
- drawGirl(214,196,1,'right');drawBoy(262,196);
+ drawCouple(238,196,8);
  panel(46,44,388,75);
  txt('OUR NEXT ADVENTURE',W/2,65,14,'#ffdfa0','center');
  txt('다섯 개의 추억을 모두 모았어.',W/2,84,9,'#fff3dd','center');
