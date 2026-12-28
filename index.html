@@ -49,7 +49,7 @@ const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const W=480,H=270;
 const art={};
-for(const [key,src] of Object.entries({bay:'assets/yeosu/yeosu-bay.png',cafe:'assets/yeosu/yeosu-cafe.png',statue:'assets/yeosu/yi-sun-sin-statue.png',traveler:'assets/yeosu/traveler-male-sheet.png',partner:'assets/yeosu/traveler-female-sheet.png'})){const img=new Image();img.src=src;art[key]=img;}
+for(const [key,src] of Object.entries({bay:'assets/yeosu/yeosu-bay.png',cafe:'assets/yeosu/yeosu-cafe.png',statue:'assets/yeosu/yi-sun-sin-statue.png',traveler:'assets/yeosu/traveler-male-4dir.png',partner:'assets/yeosu/traveler-female-sheet.png'})){const img=new Image();img.src=src;art[key]=img;}
 const keys = Object.create(null);
 let held = {up:false,down:false,left:false,right:false};
 let scene='title', stageIndex=0, player={x:238,y:194,face:'down',step:0};
@@ -230,9 +230,10 @@ function drawHotspot(h,idx){
    const width=Math.min(130,Math.max(68,label.length*7+14));panel(Math.max(4,Math.min(W-width-4,h.x-width/2)),Math.max(36,h.y-39),width,17);txt(label,Math.max(4,Math.min(W-width-4,h.x-width/2))+width/2,Math.max(36,h.y-39)+12,7,'#fff0cc','center');
  }
 }
-function drawGameSprite(img,x,y,frame){if(!img.complete||!img.naturalWidth)return false;const sw=img.naturalWidth/4,sh=img.naturalHeight;ctx.drawImage(img,frame*sw,0,sw,sh,Math.round(x-17),Math.round(y-48),34,48);return true;}
-function drawCouple(x,y,step=0){const frame=step?1+Math.floor(step/8)%3:0;const male=drawGameSprite(art.traveler,x-10,y,frame);const female=drawGameSprite(art.partner,x+13,y+2,frame);if(!male)drawBoy(x-10,y);if(!female)drawGirl(x+13,y+2,step,'down');}
-function drawPlayer(){drawCouple(player.x,player.y,player.step);}
+function drawGameSprite(img,x,y,column,row=0,columns=4,rows=1){if(!img.complete||!img.naturalWidth)return false;const sw=img.naturalWidth/columns,sh=img.naturalHeight/rows;ctx.drawImage(img,column*sw,row*sh,sw,sh,Math.round(x-17),Math.round(y-48),34,48);return true;}
+function directionRow(face){return {down:0,left:1,right:2,up:3}[face]??0;}
+function drawCouple(x,y,step=0,face='down'){const frame=step?1+Math.floor(step/8)%2:0;const male=drawGameSprite(art.traveler,x-10,y,frame,directionRow(face),3,4);const female=drawGameSprite(art.partner,x+13,y+2,frame,0,4,1);if(!male)drawBoy(x-10,y);if(!female)drawGirl(x+13,y+2,step,'down');}
+function drawPlayer(){drawCouple(player.x,player.y,player.step,player.face);}
 function drawHUD(){
  rect(0,0,W,34,'#111e34');rect(0,32,W,2,'#d9bd84');
  txt(stages[stageIndex].name,10,14,10,'#ffdfa0');txt(stages[stageIndex].sub,10,26,7,'#c5d3e4');
