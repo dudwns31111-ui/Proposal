@@ -59,9 +59,9 @@ const completedQuiz = new Set();
 
 const stages = [
  { name:'여수 · 첫 번째 바다', sub:'우리의 첫 여행', palette:'yeosu', objects:[
-   {id:'ys_view',x:432,y:168,label:'이순신공원과 동상',title:'바다를 처음 함께 바라본 날',lines:['푸른 바다가 한눈에 펼쳐졌던 여수.','그날의 바람과 웃음이 아직도 선명해.','이곳에서 첫 번째 추억 조각을 찾았어.']},
-   {id:'ys_cafe',x:78,y:174,label:'여수에서 카페',title:'창가에 앉아 오래 바라본 바다',lines:['창밖으로 바다가 보이던 카페.','별것 아닌 이야기도 오래 나누고 싶었던 시간.','두 번째 추억 조각을 찾았어.']},
-   {id:'ys_odo',x:247,y:77,label:'오동도 동백숲',title:'초록빛 오동도의 여름',lines:['땀을 뻘뻘 흘리면서 걸었던 오동도.','조금 힘들어도 함께라서 즐거웠지.','세 번째 추억 조각을 찾았어.']}
+   {id:'ys_view',x:432,y:190,label:'이순신공원과 동상',title:'바다를 처음 함께 바라본 날',lines:['푸른 바다가 한눈에 펼쳐졌던 여수.','그날의 바람과 웃음이 아직도 선명해.','이곳에서 첫 번째 추억 조각을 찾았어.']},
+   {id:'ys_cafe',x:78,y:194,label:'여수에서 카페',title:'창가에 앉아 오래 바라본 바다',lines:['창밖으로 바다가 보이던 카페.','별것 아닌 이야기도 오래 나누고 싶었던 시간.','두 번째 추억 조각을 찾았어.']},
+   {id:'ys_odo',x:246,y:181,label:'오동도 동백숲',title:'초록빛 오동도의 여름',lines:['땀을 뻘뻘 흘리면서 걸었던 오동도.','조금 힘들어도 함께라서 즐거웠지.','세 번째 추억 조각을 찾았어.']}
  ], quiz:{id:'ys_quiz',x:244,y:202,label:'여수의 추억 퀴즈',q:'우리의 첫 여행에서 바다를 바라보며 들렀던 곳은?',opts:['이순신공원','남산타워','광안리 해변'],answer:0,success:'정답! 여수의 바다를 함께 바라보던 순간을 기억하고 있네.'}},
  { name:'삿포로 · 하얀 겨울', sub:'눈 내리던 비에이', palette:'snow', objects:[
    {id:'sp_tree',x:242,y:99,label:'크리스마스트리',title:'하얀 풍경 속 크리스마스트리',lines:['눈으로 뒤덮인 비에이의 풍경.','크리스마스트리 앞에서 함께 사진을 찍었지.','첫 번째 겨울 추억을 찾았어.']},
@@ -118,6 +118,15 @@ function drawSign(x,y,label,color='#f5d99c'){
 function drawYeosu(){
  if(art.bay.complete&&art.bay.naturalWidth){
    ctx.drawImage(art.bay,0,34,W,H-34);
+   // Walkable stone promenade in front of the water
+   rect(0,166,W,60,'#d5c4a0');
+   for(let row=0;row<5;row++)for(let col=0;col<12;col++){
+     const x=col*43+(row%2)*20-8, y=170+row*12;
+     rect(x,y,37,9,((row+col)%4===0)?'#c9b896':'#e3d2ad');
+     rect(x+2,y+1,31,6,((row+col)%3===0)?'#eadbb9':'#d8c7a2');
+   }
+   rect(0,165,W,3,'#927e65');
+   for(let x=8;x<W;x+=48){rect(x,160,3,8,'#dfd2b2');rect(x+3,160,39,2,'#5b6470');}
    if(art.cafe.complete&&art.cafe.naturalWidth){ctx.drawImage(art.cafe,0,44,160,160);rect(12,129,132,17,'#253f75');txt('여수에서',78,141,8,'#fff4dc','center');}
    if(art.statue.complete&&art.statue.naturalWidth){ctx.drawImage(art.statue,399,46,72,132);rect(410,146,52,10,'#493c34');txt('이순신공원',436,154,5,'#ffe5b4','center');}
    return;
@@ -362,7 +371,7 @@ function update(){
  if(scene==='play'&&!dialog){let dx=0,dy=0;
    if(keys['arrowleft']||keys.a||held.left)dx-=1;if(keys['arrowright']||keys.d||held.right)dx+=1;
    if(keys['arrowup']||keys.w||held.up)dy-=1;if(keys['arrowdown']||keys.s||held.down)dy+=1;
-   if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;player.x=Math.max(13,Math.min(467,player.x+dx*1.55));player.y=Math.max(48,Math.min(218,player.y+dy*1.55));player.step+=1;if(Math.abs(dx)>Math.abs(dy))player.face=dx<0?'left':'right';else player.face=dy<0?'up':'down';}
+   if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;const nx=player.x+dx*1.55,ny=player.y+dy*1.55;const onYeosu=stageIndex===0;const minY=onYeosu?178:48,maxY=218;const minX=13,maxX=467;if(nx>=minX&&nx<=maxX&&ny>=minY&&ny<=maxY){player.x=nx;player.y=ny;}player.step+=1;if(Math.abs(dx)>Math.abs(dy))player.face=dx<0?'left':'right';else player.face=dy<0?'up':'down';}
  }
  draw();requestAnimationFrame(update);
 }
