@@ -89,6 +89,8 @@
   let clock = 0;
   let lastTime = performance.now();
   let lastHint = "";
+  let lastHudStage = -1;
+  let lastSolvedMask = "";
   let loaded = false;
 
   function loadImage(url) {
@@ -160,27 +162,31 @@
   function updateHud() {
     const index = stageAt(player.x);
     const scene = sceneDefs[index];
-    chapter.textContent = scene.en;
-    placeName.textContent = scene.name;
-    memory.textContent = scene.intro;
-    gameBadge.textContent = scene.en;
-    routeNode.innerHTML = "";
-    progressNode.innerHTML = "";
-    sceneDefs.forEach((entry, i) => {
-      const row = document.createElement("div");
-      row.className = "stop" + (i === index ? " current" : "") + (solved[i] ? " visited" : "");
-      row.innerHTML = '<span class="dot"></span><span>' + entry.name + (solved[i] ? " · 완료" : "") + "</span>";
-      routeNode.appendChild(row);
-      const segment = document.createElement("span");
-      if (solved[i]) segment.className = "done";
-      else if (i === index) segment.className = "current";
-      progressNode.appendChild(segment);
-    });
-    const quiz = scene.quiz;
-    if (solved[index]) {
-      questStatus.textContent = index === sceneDefs.length - 1 ? "마지막 질문까지 완료했어. 함께 걸을 다음 여행을 시작해." : "퀴즈 완료. 아래쪽 연결 길로 가면 다음 장소가 열려.";
-    } else {
-      questStatus.textContent = `${scene.name} 표식에서 퀴즈를 풀어 다음 문을 열어봐.`;
+    const solvedMask = solved.map((value) => value ? "1" : "0").join("");
+    if (index !== lastHudStage || solvedMask !== lastSolvedMask) {
+      chapter.textContent = scene.en;
+      placeName.textContent = scene.name;
+      memory.textContent = scene.intro;
+      gameBadge.textContent = scene.en;
+      routeNode.innerHTML = "";
+      progressNode.innerHTML = "";
+      sceneDefs.forEach((entry, i) => {
+        const row = document.createElement("div");
+        row.className = "stop" + (i === index ? " current" : "") + (solved[i] ? " visited" : "");
+        row.innerHTML = '<span class="dot"></span><span>' + entry.name + (solved[i] ? " · 완료" : "") + "</span>";
+        routeNode.appendChild(row);
+        const segment = document.createElement("span");
+        if (solved[i]) segment.className = "done";
+        else if (i === index) segment.className = "current";
+        progressNode.appendChild(segment);
+      });
+      if (solved[index]) {
+        questStatus.textContent = index === sceneDefs.length - 1 ? "마지막 질문까지 완료했어. 함께 걸을 다음 여행을 시작해." : "퀴즈 완료. 아래쪽 연결 길로 가면 다음 장소가 열려.";
+      } else {
+        questStatus.textContent = `${scene.name} 표식에서 퀴즈를 풀어 다음 문을 열어봐.`;
+      }
+      lastHudStage = index;
+      lastSolvedMask = solvedMask;
     }
     const near = nearestQuiz(index);
     if (!modalOpen && near.distance < 100 && !solved[index]) setHint("표식 가까이 왔어. E를 눌러 퀴즈를 풀어봐.");
